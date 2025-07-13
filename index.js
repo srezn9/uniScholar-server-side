@@ -448,27 +448,40 @@ async function run() {
     app.post("/users", async (req, res) => {
       const { email, name, role } = req.body;
 
-      const existing = await usersCollection.findOne({ email });
-      if (existing) {
-        return res.status(200).send(existing); // Already exists
+      if (!email || !name) {
+        return res.status(400).send({ message: "Missing name or email" });
       }
 
-      const result = await usersCollection.insertOne({
-        email,
-        name,
-        role: role || "user",
-        createdAt: new Date(),
-        lastLogin: new Date(),
-      });
-
       try {
-        const result = await usersCollection.updateOne(filter, updateDoc, {
-          upsert: true,
+        const existing = await usersCollection.findOne({ email });
+        if (existing) {
+          return res.status(200).send(existing); // Already exists
+        }
+
+        const result = await usersCollection.insertOne({
+          email,
+          name,
+          role: role || "user",
+          createdAt: new Date(),
+          lastLogin: new Date(),
         });
-        res.send(result);
+
+        res
+          .status(201)
+          .send({ message: "User saved", insertedId: result.insertedId });
       } catch (err) {
         console.error("Error saving user:", err);
         res.status(500).send({ message: "Failed to save user" });
+      }
+    });
+
+    app.get("/users/:email", async (req, res) => {
+      const email = req.params.email;
+      try {
+        const user = await usersCollection.findOne({ email });
+        res.send(user || null);
+      } catch (err) {
+        res.status(500).send({ message: "Failed to get user" });
       }
     });
 
