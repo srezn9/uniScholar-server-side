@@ -44,7 +44,7 @@ async function run() {
       }
     });
 
-    // Add Scholarship - Moderator
+    // Add Scholarship  Moderator
     app.post("/scholarships", async (req, res) => {
       const data = req.body;
 
@@ -76,7 +76,6 @@ async function run() {
           },
         };
 
-        // Optionally remove flat city/country to avoid duplication
         delete scholarshipData.city;
         delete scholarshipData.country;
 
