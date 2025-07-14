@@ -527,6 +527,33 @@ async function run() {
       }
     });
 
+    // delete user by ID
+    app.delete("/users/:id", async (req, res) => {
+      const { id } = req.params;
+
+      if (!ObjectId.isValid(id)) {
+        return res.status(400).send({ message: "Invalid ID format" });
+      }
+
+      try {
+        const result = await usersCollection.deleteOne({
+          _id: new ObjectId(id),
+        });
+
+        if (result.deletedCount === 0) {
+          return res.status(404).send({ message: "User not found" });
+        }
+
+        res.send({
+          message: "User deleted successfully",
+          deletedCount: result.deletedCount,
+        });
+      } catch (err) {
+        console.error("Error deleting user:", err);
+        res.status(500).send({ message: "Failed to delete user" });
+      }
+    });
+
     // Test MongoDB connection
     // await client.db("admin").command({ ping: 1 });
     console.log(" Connected to MongoDB!");
