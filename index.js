@@ -586,6 +586,7 @@ async function run() {
     app.get("/analytics/overview", async (req, res) => {
       try {
         const totalUsers = await usersCollection.countDocuments();
+
         const userRoles = await usersCollection
           .aggregate([{ $group: { _id: "$role", count: { $sum: 1 } } }])
           .toArray();
@@ -598,19 +599,10 @@ async function run() {
           ])
           .toArray();
 
-        const reviewsPerScholarship = await reviewsCollection
-          .aggregate([
-            { $group: { _id: "$scholarshipName", count: { $sum: 1 } } },
-            { $sort: { count: -1 } },
-            { $limit: 5 },
-          ])
-          .toArray();
-
         res.send({
           totalUsers,
           userRoles,
           appPerScholarship,
-          reviewsPerScholarship,
         });
       } catch (err) {
         console.error("Error loading analytics:", err);
