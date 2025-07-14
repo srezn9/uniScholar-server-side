@@ -422,7 +422,7 @@ async function run() {
       }
     });
 
-    // edit review
+    // edit reviews
 
     app.patch("/reviews/:id", async (req, res) => {
       const { id } = req.params;
