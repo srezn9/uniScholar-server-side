@@ -485,7 +485,7 @@ async function run() {
       }
     });
 
-    // check users role
+    // check users roles
 
     app.get("/users/role/:email", async (req, res) => {
       const email = req.params.email;
