@@ -67,7 +67,7 @@ async function run() {
       }
 
       try {
-        // Convert city and country into a location object
+        // convert city and country into a location object
         const scholarshipData = {
           ...data,
           location: {
@@ -87,12 +87,12 @@ async function run() {
       }
     });
 
-    // Top Scholarships route
+    // top Scholarships route
     app.get("/scholarships/top", async (req, res) => {
       try {
         const topScholarships = await scholarshipsCollection
           .find({})
-          .sort({ applicationFees: 1, postDate: -1 }) // low fees + recent first
+          .sort({ applicationFees: 1, postDate: -1 }) 
           .limit(6)
           .toArray();
 
@@ -114,12 +114,12 @@ async function run() {
           return res.status(404).send({ message: "Scholarship not found" });
         }
 
-        // Fetch reviews from separate collection
+        // fetch reviews from separate collection
         const externalReviews = await reviewsCollection
           .find({ scholarshipId: id })
           .toArray();
 
-        // Combine both embedded and external reviews
+        // combine both embedded and external reviews
         const allReviews = [
           ...(scholarship.reviews || []),
           ...externalReviews.map((r) => ({
@@ -131,7 +131,7 @@ async function run() {
           })),
         ];
 
-        res.send({ ...scholarship, allReviews }); // include merged reviews
+        res.send({ ...scholarship, allReviews }); 
       } catch (error) {
         console.error("Error fetching scholarship by ID:", error);
         res.status(500).send({ message: "Failed to fetch scholarship" });
@@ -143,7 +143,7 @@ async function run() {
     app.patch("/scholarships/:id", async (req, res) => {
       const { id } = req.params;
       const updatedData = req.body;
-      //  console.log(updatedData);
+      
 
       try {
         const result = await scholarshipsCollection.updateOne(
@@ -182,7 +182,7 @@ async function run() {
     app.post("/create-payment-intent", async (req, res) => {
       const { amount } = req.body;
       const paymentIntent = await stripe.paymentIntents.create({
-        amount: amount * 100, // Convert to cents
+        amount: amount * 100, 
         currency: "usd",
         payment_method_types: ["card"],
       });
@@ -199,7 +199,7 @@ async function run() {
           return res.status(400).send({ message: "Missing required fields" });
         }
 
-        // Fetch scholarship to attach additional details
+        // fetch scholarship to attach additional details
         const scholarship = await scholarshipsCollection.findOne({
           _id: new ObjectId(application.scholarshipId),
         });
@@ -212,7 +212,7 @@ async function run() {
           application.status = "pending";
         }
 
-        // ✅ Add payment tracking
+        // add payment tracking
         application.paymentStatus = "paid";
         application.amountPaid = scholarship?.applicationFees || 0;
         application.serviceCharge = scholarship?.serviceCharge || 0;
@@ -257,7 +257,7 @@ async function run() {
             $sort: { appliedAtDate: sortOrder },
           });
         } else {
-          // Default: sort by appliedAt descending
+          //  sort by appliedAt descending
           pipeline.push({
             $addFields: {
               appliedAtDate: { $toDate: "$appliedAt" },
@@ -284,12 +284,12 @@ async function run() {
       if (!userEmail)
         return res.status(400).send({ message: "Email required" });
 
-      // Fetch all user applications
+      // fetch all user applications
       const applications = await appliedCollection
         .find({ userEmail })
         .toArray();
 
-      // For each application, fetch related scholarship fees and service charge
+      // fetch related scholarship fees and service charge
       const applicationsWithFees = await Promise.all(
         applications.map(async (app) => {
           const scholarship = await scholarshipsCollection.findOne({
@@ -361,7 +361,7 @@ async function run() {
       }
     });
 
-    // GET all reviews
+    // get all reviews
     app.get("/reviews", async (req, res) => {
       try {
         const reviews = await reviewsCollection.find().toArray(); // ✅ correct
@@ -415,7 +415,7 @@ async function run() {
       }
     });
 
-    // DELETE embedded review from scholarships.reviews array
+    // delete embedded review from scholarships.reviews array
     app.delete("/embedded-reviews/:scholarshipId", async (req, res) => {
       const { scholarshipId } = req.params;
       const { reviewerName, reviewDate } = req.body;
@@ -483,7 +483,7 @@ async function run() {
       try {
         const existing = await usersCollection.findOne({ email });
         if (existing) {
-          return res.status(200).send(existing); // Already exists
+          return res.status(200).send(existing); 
         }
 
         const result = await usersCollection.insertOne({
