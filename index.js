@@ -243,11 +243,41 @@ async function run() {
     // get all applications for moderator
     app.get("/applied-scholarships/all", async (req, res) => {
       try {
-        const applications = await appliedCollection.find().toArray();
+        const { sortBy, order } = req.query;
+
+        const sortOrder = order === "desc" ? -1 : 1;
+
+        let pipeline = [];
+
+        if (sortBy === "appliedAt") {
+          pipeline.push({
+            $addFields: {
+              appliedAtDate: { $toDate: "$appliedAt" },
+            },
+          });
+          pipeline.push({
+            $sort: { appliedAtDate: sortOrder },
+          });
+        } else {
+          // Default: sort by appliedAt descending
+          pipeline.push({
+            $addFields: {
+              appliedAtDate: { $toDate: "$appliedAt" },
+            },
+          });
+          pipeline.push({
+            $sort: { appliedAtDate: -1 },
+          });
+        }
+
+        const applications = await appliedCollection
+          .aggregate(pipeline)
+          .toArray();
+
         res.send(applications);
       } catch (err) {
-        console.error("Failed to fetch all applications:", err);
-        res.status(500).send({ error: "Failed to fetch all applications" });
+        console.error("Failed to fetch sorted applications:", err);
+        res.status(500).send({ error: "Failed to fetch applications" });
       }
     });
 
@@ -551,6 +581,40 @@ async function run() {
       } catch (err) {
         console.error("Error deleting user:", err);
         res.status(500).send({ message: "Failed to delete user" });
+      }
+    });
+    app.get("/analytics/overview", async (req, res) => {
+      try {
+        const totalUsers = await usersCollection.countDocuments();
+        const userRoles = await usersCollection
+          .aggregate([{ $group: { _id: "$role", count: { $sum: 1 } } }])
+          .toArray();
+
+        const appPerScholarship = await appliedCollection
+          .aggregate([
+            { $group: { _id: "$scholarshipName", count: { $sum: 1 } } },
+            { $sort: { count: -1 } },
+            { $limit: 5 },
+          ])
+          .toArray();
+
+        const reviewsPerScholarship = await reviewsCollection
+          .aggregate([
+            { $group: { _id: "$scholarshipName", count: { $sum: 1 } } },
+            { $sort: { count: -1 } },
+            { $limit: 5 },
+          ])
+          .toArray();
+
+        res.send({
+          totalUsers,
+          userRoles,
+          appPerScholarship,
+          reviewsPerScholarship,
+        });
+      } catch (err) {
+        console.error("Error loading analytics:", err);
+        res.status(500).send({ message: "Failed to load analytics" });
       }
     });
 
