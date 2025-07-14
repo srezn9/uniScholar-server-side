@@ -435,7 +435,7 @@ async function run() {
       res.send(result);
     });
 
-    // delete review
+    // delete reviews
 
     app.delete("/reviews/:id", async (req, res) => {
       const { id } = req.params;
