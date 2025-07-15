@@ -555,7 +555,7 @@ async function run() {
       }
     });
 
-    // delete user by ID
+    // delete user by id
     app.delete("/users/:id", async (req, res) => {
       const { id } = req.params;
 
